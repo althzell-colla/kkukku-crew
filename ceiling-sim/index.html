@@ -699,8 +699,8 @@ function camFor(name) {
   const p = panelRoot.position;
   const cx = p.x + 0.275;          // 판 폭 중심
   if (name === 'corner') {
-    const tx = p.x - 0.02, ty = p.y, tz = p.z - 0.28;
-    return { pos: [tx + 1.27, Math.max(0.42, ty - 0.10), tz + 0.95], tgt: [tx, ty, tz] };
+    const tx = p.x - 0.06, ty = p.y - 0.08, tz = p.z - 0.30;   // L날개가 물리는 벽-천장 모서리
+    return { pos: [tx + 1.45, Math.max(0.55, ty - 1.05), tz + 1.05], tgt: [tx, ty, tz] };
   }
   if (name === 'side') {
     const ty = Math.min(CEIL - 0.15, p.y + 0.15);
