@@ -271,7 +271,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.0;
 stage.appendChild(renderer.domElement);
 
 const labelRenderer = new CSS2DRenderer();
@@ -383,7 +383,7 @@ const MAT = {
   dark:  new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.42, metalness: 0.35 }),
   rubber: new THREE.MeshStandardMaterial({ color: 0x1e2327, roughness: 0.9 }),
   paper: new THREE.MeshStandardMaterial({
-    map: paperTexture(), color: 0xffffff, roughness: 0.72, metalness: 0.0,
+    map: paperTexture(), color: 0xefe6d2, emissive: 0xf3e9d6, emissiveIntensity: 0.22, roughness: 0.72, metalness: 0.0,
     side: THREE.DoubleSide, transparent: true, opacity: 0
   }),
   glow: new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.9 })
@@ -430,7 +430,7 @@ roomGroup.add(ceiling);
 // 천장 안쪽 면(아래에서 볼 때만 보이는 실제 천장면: 위에서 보면 뒷면이라 사라짐)
 const ceilUnder = new THREE.Mesh(
   new THREE.PlaneGeometry(ROOM.x1 - ROOM.x0, ROOM.z1 - ROOM.z0),
-  new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf6f2ea, emissiveIntensity: 0.55, roughness: 0.96, metalness: 0, side: THREE.FrontSide })
+  new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf6f2ea, emissiveIntensity: 0.30, roughness: 0.96, metalness: 0, side: THREE.FrontSide })
 );
 ceilUnder.rotation.x = Math.PI / 2;
 ceilUnder.position.set((ROOM.x0 + ROOM.x1) / 2, CEIL - 0.0006, (ROOM.z0 + ROOM.z1) / 2);
