@@ -674,7 +674,7 @@ function computeOverallCamera() {
     let ok = true;
     for (const c of corners) {
       const p = c.clone().project(probe);
-      if (Math.abs(p.x) > 0.93 || Math.abs(p.y) > 0.93) { ok = false; break; }
+      if (Math.abs(p.x) > 0.86 || Math.abs(p.y) > 0.86) { ok = false; break; }
     }
     if (ok) hi = mid; else lo = mid;
   }
@@ -683,27 +683,31 @@ function computeOverallCamera() {
     tgt: target.toArray()
   };
 }
-// 코너·측면·윗면 프리셋은 판의 현재 위치를 따라간다(1~2단계에서는 판이 바닥에 있음)
+// 코너·측면·윗면 프리셋은 판의 '지금' 위치에서 매번 계산한다 (판이 움직여도 계속 따라감)
 function camFor(name) {
   if (name !== 'corner' && name !== 'side' && name !== 'top') return CAMS.overall;
   const p = panelRoot.position;
+  const cx = p.x + 0.275;          // 판 폭 중심
   if (name === 'corner') {
-    const tx = p.x - 0.045, ty = p.y, tz = p.z - 0.30;
-    return { pos: [tx + 1.30, Math.max(0.45, ty - 0.14), tz + 0.92], tgt: [tx, ty, tz] };
+    const tx = p.x - 0.02, ty = p.y, tz = p.z - 0.28;
+    return { pos: [tx + 1.27, Math.max(0.42, ty - 0.10), tz + 0.95], tgt: [tx, ty, tz] };
   }
   if (name === 'side') {
-    return { pos: [1.42, Math.max(0.42, p.y - 0.05), p.z], tgt: [p.x, p.y, p.z] };
+    return { pos: [p.x + 1.32, Math.max(0.46, p.y - 0.88), p.z + 0.55], tgt: [cx, p.y - 0.02, p.z - 0.05] };
   }
   // top
-  return { pos: [p.x + 0.45, p.y + 1.48, p.z + 0.82], tgt: [p.x + 0.20, p.y, p.z - 0.04] };
+  return { pos: [cx + 0.26, p.y + 1.26, p.z + 0.76], tgt: [cx, p.y, p.z + 0.02] };
 }
 const camTween = {
   active: false, t: 0, dur: 0.95,
   fromP: new THREE.Vector3(), toP: new THREE.Vector3(),
   fromT: new THREE.Vector3(), toT: new THREE.Vector3()
 };
+let camFollow = null;                      // 판을 따라가는 카메라 모드
+const _tmpP = new THREE.Vector3(), _tmpT = new THREE.Vector3();
 function goCam(name) {
   const c = camFor(name); if (!c) return;
+  camFollow = (name === 'overall') ? null : name;
   camTween.fromP.copy(camera.position);
   camTween.toP.set(...c.pos);
   camTween.fromT.copy(controls.target);
@@ -713,6 +717,7 @@ function goCam(name) {
 }
 controls.addEventListener('start', () => {
   camTween.active = false;
+  camFollow = null;
   document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('on'));
 });
 
@@ -781,7 +786,9 @@ function updateScene(dt) {
   const pd = SLIDE * uSlide;               // 천장에 붙은 길이
   const hl = Math.max(0.0001, PANEL_L - pd); // 아직 판 위에 있는 길이
   const paperW = W;
-  const px0 = WALL_X;                       // 도배지 왼쪽 끝 = 벽
+  const px0 = WALL_X;                       // 천장에 붙는 부분의 왼쪽 끝 = 벽
+  const pxHold = lerp(PANEL_X, WALL_X, uLift);  // 판 위에 얹힌 부분: 바닥에서는 판에 맞추고, 들면 벽에 맞춘다
+  const pzHold = lerp(pz - 0.5, Z_REAR, uLift); // 앞곳과 마찬가지로 판 길이 방향도 맞춘다
 
   paperPasted.visible = uPaper > 0.01;
   paperHold.visible = uPaper > 0.01;
@@ -794,7 +801,7 @@ function updateScene(dt) {
   // 판 위에 남은 부분
   const panelTopY = py + TH + 0.0024;
   paperHold.scale.set(paperW, hl, 1);
-  paperHold.position.set(px0 + paperW / 2, panelTopY + 0.0022, Z_REAR + pd + hl / 2);
+  paperHold.position.set(pxHold + paperW / 2, panelTopY + 0.0022, pzHold + pd + hl / 2);
 
   // 라벨 위치/투명도
   lblClip.position.set(clipX2 - 0.02, TH + 0.075, 0.50);
@@ -803,6 +810,19 @@ function updateScene(dt) {
   lblNonstick.visible = t > 0.9;
   lblHinge.visible = t > 0.5;
   lblHandle.visible = hF > 0.4;
+
+  // 카메라: 판을 따라가는 모드면 매 프레임 목표를 다시 계산
+  if (camFollow) {
+    const c = camFor(camFollow);
+    if (camTween.active) {
+      camTween.toP.set(c.pos[0], c.pos[1], c.pos[2]);
+      camTween.toT.set(c.tgt[0], c.tgt[1], c.tgt[2]);
+    } else {
+      const k = Math.min(1, dt * 5.5);
+      camera.position.lerp(_tmpP.set(c.pos[0], c.pos[1], c.pos[2]), k);
+      controls.target.lerp(_tmpT.set(c.tgt[0], c.tgt[1], c.tgt[2]), k);
+    }
+  }
 
   // 카메라 트윈
   if (camTween.active) {
