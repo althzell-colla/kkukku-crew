@@ -790,9 +790,9 @@ function updateScene(dt) {
   // 도배지
   const pd = SLIDE * uSlide;               // 천장에 붙은 길이
   const hl = Math.max(0.0001, PANEL_L - pd); // 아직 판 위에 있는 길이
-  const paperW = W;
+  const paperW = W > 0.8 ? W : 0.53;        // 합지 53cm는 55cm 판에 2cm 여유
   const px0 = WALL_X;                       // 천장에 붙는 부분의 왼쪽 끝 = 벽
-  const pxHold = lerp(PANEL_X, WALL_X, uLift);  // 판 위에 얹힌 부분: 바닥에서는 판에 맞추고, 들면 벽에 맞춘다
+  const pxHold = lerp(px, WALL_X, uLift);   // 판 위에 얹힌 부분: 바닥에서는 판에 맞추고, 들면 벽에 맞춘다
   const pzHold = lerp(pz - 0.5, Z_REAR, uLift); // 앞곳과 마찬가지로 판 길이 방향도 맞춘다
 
   paperPasted.visible = uPaper > 0.01;
